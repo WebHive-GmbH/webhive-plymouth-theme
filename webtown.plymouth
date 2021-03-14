@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Webtown
+Description=Webtown theme by Manuel Manhart based on Dark Mint Theme by Josep Sayol
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/webtown
+ScriptFile=/usr/share/plymouth/themes/webtown/webtown.script
