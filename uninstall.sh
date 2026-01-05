@@ -1,6 +1,6 @@
 #!/bin/bash
 
-THEME='webtown'
+THEME='webhive'
 
 if [ $EUID -ne 0 ]; then
 	echo ERROR: You must run this as root

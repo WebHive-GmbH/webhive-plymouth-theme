@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=webhive
+Description=webhive theme by Manuel Manhart based on Dark Mint Theme by Josep Sayol
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/webhive
+ScriptFile=/usr/share/plymouth/themes/webhive/webhive.script

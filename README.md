@@ -1,6 +1,6 @@
-## Webtown
+## webhive
 
-*Webtown* is a theme for Plymouth, the boot splash tool for Linux. It's designed with Linux Mint in mind, but can be used in any installation that uses Plymouth.
+*webhive* is a theme for Plymouth, the boot splash tool for Linux. It's designed with Linux Mint in mind, but can be used in any installation that uses Plymouth.
 
 ## How to install the theme
 From the terminal, run the install script:
@@ -10,16 +10,16 @@ From the terminal, run the install script:
 ## How to uninstall the theme
 From the terminal, run this command:
 
-    sudo /usr/share/plymouth/themes/webtown/uninstall.sh
+    sudo /usr/share/plymouth/themes/webhive/uninstall.sh
 
 ## How to preview the theme
 After installing, you can preview the theme without having to reboot. Just run this command from the terminal:
 
-    sudo /usr/share/plymouth/themes/webtown/preview.sh
+    sudo /usr/share/plymouth/themes/webhive/preview.sh
 
 It runs for 2 seconds by default. You can optionally specify the number of seconds to run the preview:
 
-    sudo /usr/share/plymouth/themes/webtown/preview.sh 10
+    sudo /usr/share/plymouth/themes/webhive/preview.sh 10
 
 #### Note: previewing the theme requires *plymouth-x11*. To install the package:
 
