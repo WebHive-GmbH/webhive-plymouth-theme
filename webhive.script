@@ -13,7 +13,7 @@ logo_image = Image("logo.png");
 logo_sprite = Sprite(logo_image);
 logo_x = screen_width / 2 - logo_image.GetWidth() / 2;
 
-// Offset logo and glowing bullets since the position in the
+// Offset logo and glowing bee since the position in the
 // background is not perfectly centered
 offsetY = 25;
 logo_y = (screen_height / 2 - logo_image.GetHeight() / 2) + offsetY;
@@ -25,13 +25,13 @@ offsets[0].x = -50; offsets[0].y = -40; // Top-left cell
 offsets[1].x = 50;  offsets[1].y = -40; // Top-right cell
 offsets[2].x = 0;   offsets[2].y = 45;  // Bottom-center cell
 
-bullet_image = Image("bullet_light.png");
-num_bullets = 3;
+bee_image = Image("bee.png");
+num_bee = 3;
 progress = 0; // Global progress (0.0 – 6.0)
 
-for (i = 0; i < num_bullets; i++) {
-    bullets[i] = Sprite(bullet_image);
-    bullets[i].SetZ(20);
+for (i = 0; i < num_bee; i++) {
+    bee[i] = Sprite(bee_image);
+    bee[i].SetZ(20);
 }
 
 // Calculates a position along a hexagonal path
@@ -58,7 +58,7 @@ fun get_hex_pos(center_x, center_y, radius, progress) {
 fun refresh_callback () {
     progress += 0.04; // Speed
 
-    for (i = 0; i < num_bullets; i++) {
+    for (i = 0; i < num_bee; i++) {
         // Center of the respective sub-hexagon
         cx = screen_width / 2 + offsets[i].x;
         cy = screen_height / 2 + offsets[i].y;
@@ -66,13 +66,13 @@ fun refresh_callback () {
         // Position on the hexagonal path (i * 2 staggers the points)
         pos = get_hex_pos(cx, cy, h_radius, progress + (i * 2));
 
-        bullets[i].SetPosition(
-            pos.x - bullet_image.GetWidth()  / 2,
-            pos.y - bullet_image.GetHeight() / 2,
+        bee[i].SetPosition(
+            pos.x - bee_image.GetWidth()  / 2,
+            pos.y - bee_image.GetHeight() / 2,
             20
         );
         // Glow effect via varying opacity
-        bullets[i].SetOpacity(0.7 + Math.Sin(progress * 2) * 0.2);
+        bee[i].SetOpacity(0.7 + Math.Sin(progress * 2) * 0.2);
     }
 }
 
