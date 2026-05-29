@@ -7,5 +7,5 @@ fi
 
 plymouthd
 plymouth --show-splash
-sleep ${1:-3}
+sleep ${1:-5}
 plymouth quit
