@@ -47,8 +47,8 @@ mtPool[32]="6"; mtPool[33]="7"; mtPool[34]="8"; mtPool[35]="9";
 mtPool[36]="#"; mtPool[37]="%"; mtPool[38]="&"; mtPool[39]="$";
 mtPoolLength = 40;
 
-mtFontSize = 28;
-mtSpacing = 20;
+mtFontSize = 40;
+mtSpacing = 33;
 mtTotalWidth = mtTextLength * mtSpacing;
 mtStartX = Window.GetWidth() / 2 - mtTotalWidth / 2;
 mtY = Window.GetHeight() / 7;
