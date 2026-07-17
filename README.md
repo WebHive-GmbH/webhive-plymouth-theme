@@ -2,6 +2,10 @@
 
 *webhive-plymouth-themne* is a theme for Plymouth, the boot splash tool for Linux. It's designed with Linux Mint in mind, but can be used in any installation that uses Plymouth.
 
+Here you can see how it will look like (without the animations):
+
+![semitransparent buildings before a blue background with three yellow honeycombs and some lettering](./screenshot.png)
+
 ## How to install the theme
 
 From the terminal, run the install script:
