@@ -14,6 +14,10 @@ mkdir -p ${INSTALLDIR}/${THEME}
 cp -fr $( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )/* ${INSTALLDIR}/${THEME}
 printf " DONE\n"
 
+if [ "$1" == "dev" ]; then
+  exit
+fi
+
 #echo "DISTRO: $DISTRO"
 if [[ "$DISTRO" =~ (debian|mint) ]]; then
 	printf "Installing '${THEME}' theme..."
