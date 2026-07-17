@@ -1,23 +1,107 @@
 // Screen dimensions
-screen_width = Window.GetWidth();
-screen_height = Window.GetHeight();
+screenWidth = Window.GetWidth();
+screenHeight = Window.GetHeight();
 
 // Background
-bg_image = Image("background.png");
-scaled_bg_image = bg_image.Scale(screen_width, screen_height);
-bg_sprite = Sprite(scaled_bg_image);
-bg_sprite.SetZ(-10);
+bgImage = Image("background.png");
+scaledBgImage = bgImage.Scale(screenWidth, screenHeight);
+bgSprite = Sprite(scaledBgImage);
+bgSprite.SetZ(-10);
 
 // Logo
-logo_image = Image("logo.png");
-logo_sprite = Sprite(logo_image);
-logo_x = screen_width / 2 - logo_image.GetWidth() / 2;
+logoImage = Image("logo.png");
+logoSprite = Sprite(logoImage);
+logoX = screenWidth / 2 - logoImage.GetWidth() / 2;
 
 // Offset logo and glowing bee since the position in the
 // background is not perfectly centered
 offsetY = 25;
-logo_y = (screen_height / 2 - logo_image.GetHeight() / 2) + offsetY;
-logo_sprite.SetPosition(logo_x, logo_y, 10);
+logoY = (screenHeight / 2 - logoImage.GetHeight() / 2) + offsetY;
+logoSprite.SetPosition(logoX, logoY, 10);
+
+
+//-------> START
+
+
+// --- Zusätzlich zum bestehenden Setup ---
+mtHoldDuration = 75;        // ca. 1.5s Standzeit bei 50fps
+mtDissolveStagger = 3;   // Frame-Abstand zwischen einzelnen Dissolve-Starts, analog zum Aufbau
+mtScrambleDuration = 40;    // Dauer der Entschlüsselungs-Phase (wie bisher via mtOrder-Staffelung)
+mtPhase = 0;   // 0 = decrypting, 1 = holding, 2 = dissolving
+mtPhaseStartFrame = 0;
+// --- Setup ---
+mtChars[0]  = "W"; mtChars[1]  = "e"; mtChars[2]  = "b"; mtChars[3]  = "H";
+mtChars[4]  = "i"; mtChars[5]  = "v"; mtChars[6]  = "e"; mtChars[7]  = " ";
+mtChars[8]  = "G"; mtChars[9]  = "m"; mtChars[10] = "b"; mtChars[11] = "H";
+mtTextLength = 12;
+
+mtPool[0]="A";  mtPool[1]="B";  mtPool[2]="C";  mtPool[3]="D";
+mtPool[4]="E";  mtPool[5]="F";  mtPool[6]="G";  mtPool[7]="H";
+mtPool[8]="I";  mtPool[9]="J";  mtPool[10]="K"; mtPool[11]="L";
+mtPool[12]="M"; mtPool[13]="N"; mtPool[14]="O"; mtPool[15]="P";
+mtPool[16]="Q"; mtPool[17]="R"; mtPool[18]="S"; mtPool[19]="T";
+mtPool[20]="U"; mtPool[21]="V"; mtPool[22]="W"; mtPool[23]="X";
+mtPool[24]="Y"; mtPool[25]="Z"; mtPool[26]="0"; mtPool[27]="1";
+mtPool[28]="2"; mtPool[29]="3"; mtPool[30]="4"; mtPool[31]="5";
+mtPool[32]="6"; mtPool[33]="7"; mtPool[34]="8"; mtPool[35]="9";
+mtPool[36]="#"; mtPool[37]="%"; mtPool[38]="&"; mtPool[39]="$";
+mtPoolLength = 40;
+
+mtFontSize = 28;
+mtSpacing = 20;
+mtTotalWidth = mtTextLength * mtSpacing;
+mtStartX = Window.GetWidth() / 2 - mtTotalWidth / 2;
+mtY = Window.GetHeight() / 7;
+
+// --- Zufällige Einrast-Reihenfolge erzeugen (Fisher-Yates Shuffle) ---
+for (i = 0; i < mtTextLength; i++) {
+    mtOrder[i] = i;
+    mtDissolveFrame[i] = mtTextLength - i - 1;   // NEU: vorab anlegen, damit es außerhalb von refresh_callback existiert
+}
+
+for (i = mtTextLength - 1; i > 0; i--) {
+    j = Math.Int(Math.Random() * (i + 1));
+    // swap mtOrder[i] und mtOrder[j]
+    tmp = mtOrder[i];
+    mtOrder[i] = mtOrder[j];
+    mtOrder[j] = tmp;
+}
+
+for (i = 0; i < mtTextLength; i++) {
+    //mtSettleFrame[i] = i * 3 + 20;
+    mtSettleFrame[i] = mtOrder[i] * 3 + 20;   // statt i * 3 + 20
+    mtSettled[i] = 0;
+    mtIsSpace[i] = 0;
+
+    if (mtChars[i] == " ") {
+        mtIsSpace[i] = 1;
+        mtSettled[i] = 1;
+    } else {
+        randIndex = Math.Int(Math.Random() * mtPoolLength);
+        mtImage[i] = Image.Text(mtPool[randIndex], 1, 0.893, 0, 1, "Mono " + mtFontSize);
+        mtSprite[i] = Sprite(mtImage[i]);
+        mtSprite[i].SetX(mtStartX + i * mtSpacing);
+        mtSprite[i].SetY(mtY);
+        mtSprite[i].SetZ(99999);
+        mtShadowImage[i] = Image.Text(mtPool[randIndex], 0, 0, 0, 1, "Mono " + mtFontSize);
+        mtShadowSprite[i] = Sprite(mtShadowImage[i]);
+        mtShadowSprite[i].SetX(mtStartX + i * mtSpacing + 4);
+        mtShadowSprite[i].SetY(mtY + 4);
+        mtShadowSprite[i].SetZ(99998);   // knapp unter dem Haupttext
+    }
+}
+
+mtFrame = 0;
+
+mtDebug.image = Image.Text("", 1, 1, 1, 1, "");
+mtDebug.sprite = Sprite(mtDebug.image);
+mtDebug.sprite.SetX(20);
+mtDebug.sprite.SetY(Window.GetHeight() - 40);
+mtDebug.sprite.SetZ(999999);
+
+
+//-------> ENDE
+
 
 // Hexagon configuration
 h_radius = 43;                    // Radius of a single hexagon cell
@@ -35,7 +119,7 @@ for (i = 0; i < num_bee; i++) {
 }
 
 // Calculates a position along a hexagonal path
-fun get_hex_pos(center_x, center_y, radius, progress) {
+fun get_hex_pos(centerX, centerY, radius, progress) {
     side = Math.Int(progress % 6);    // Current segment (0–5)
     f = progress % 1;                  // Progress within segment (0.0–1.0)
 
@@ -44,10 +128,10 @@ fun get_hex_pos(center_x, center_y, radius, progress) {
     angle2 = ((side + 1) * 60 - 30) * 3.14159 / 180;
 
     // Edge points
-    x1 = center_x + Math.Cos(angle1) * radius;
-    y1 = center_y + offsetY + Math.Sin(angle1) * radius;
-    x2 = center_x + Math.Cos(angle2) * radius;
-    y2 = center_y + offsetY + Math.Sin(angle2) * radius;
+    x1 = centerX + Math.Cos(angle1) * radius;
+    y1 = centerY + offsetY + Math.Sin(angle1) * radius;
+    x2 = centerX + Math.Cos(angle2) * radius;
+    y2 = centerY + offsetY + Math.Sin(angle2) * radius;
 
     // Linear interpolation
     pos.x = x1 + (x2 - x1) * f;
@@ -56,12 +140,119 @@ fun get_hex_pos(center_x, center_y, radius, progress) {
 }
 
 fun refresh_callback () {
+    // text animation
+
+//-------> START
+
+
+    debugText = "phase:" + mtPhase + " local:" + localFrame + " frame:" + mtFrame;
+    // text animation (matrix decrypt mit Loop, gestaffeltem Auf- und Abbau)
+    localFrame = mtFrame - mtPhaseStartFrame;
+
+    if (mtPhase == 0) {
+        // --- decrypting ---
+        allSettled = 1;
+        for (i = 0; i < mtTextLength; i++) {
+            if (mtIsSpace[i] == 0 && mtSettled[i] == 0) {
+                if (localFrame >= mtSettleFrame[i]) {
+                    mtImage[i] = Image.Text(mtChars[i], 1, 1, 1, 1, "Mono " + mtFontSize);
+                    mtShadowImage[i] = Image.Text(mtChars[i], 0, 0, 0, 1, "Mono " + mtFontSize);
+                    mtShadowSprite[i].SetImage(mtShadowImage[i]);
+                    mtSettled[i] = 1;
+                } else {
+                    allSettled = 0;
+                    if (mtFrame % 2 == 0) {
+                        randIndex = Math.Int(Math.Random() * mtPoolLength);
+                        mtImage[i] = Image.Text(mtPool[randIndex], 1, 0.893, 0, 1, "Mono " + mtFontSize);
+                        mtShadowImage[i] = Image.Text(mtPool[randIndex], 0, 0, 0, 1, "Mono " + mtFontSize);
+                        mtShadowSprite[i].SetImage(mtShadowImage[i]);
+                    }
+                }
+                mtSprite[i].SetImage(mtImage[i]);
+            }
+        }
+        if (allSettled == 1) {
+            mtPhase = 1;
+            mtPhaseStartFrame = mtFrame;
+        }
+    } else if (mtPhase == 1) {
+        // --- holding: individuelles Glow-Pulsieren pro Buchstabe ---
+        for (i = 0; i < mtTextLength; i++) {
+            if (mtIsSpace[i] == 0) {
+                letterGlow = 0.75 + 0.25 * Math.Sin(mtFrame * 0.08 + i * 0.6);
+                mtSprite[i].SetOpacity(letterGlow);
+                mtShadowSprite[i].SetOpacity(letterGlow);
+            }
+        }
+        if (localFrame >= mtHoldDuration) {
+            for (i = 0; i < mtTextLength; i++) {
+                mtOrder[i] = i;
+            }
+            for (i = mtTextLength - 1; i >= 0; i--) {
+                j = Math.Int(Math.Random() * (i + 1));
+                tmp = mtOrder[i];
+                mtOrder[i] = mtOrder[j];
+                mtOrder[j] = tmp;
+            }
+            for (i = 0; i < mtTextLength; i++) {
+                mtDissolveFrame[i] = mtOrder[i] * mtDissolveStagger;
+            }
+            mtPhase = 2;
+            mtPhaseStartFrame = mtFrame;
+        }
+    } else {
+        // --- dissolving (mtPhase == 2) ---
+        for (i = 0; i < mtTextLength; i++) {
+            debugText += " - p2 - char[" + i + "]: mtDissolveFrame: " + mtDissolveFrame[i] + " mtSettled: " + mtSettled[i];
+            if (mtIsSpace[i] == 0) {
+                if (mtSettled[i] == 1) {
+                    if (localFrame >= mtDissolveFrame[i]) {
+                        mtSettled[i] = 0;
+                    }
+                }
+                if (mtSettled[i] == 0) {
+                    mtSprite[i].SetOpacity(1);
+                    mtShadowSprite[i].SetOpacity(1);
+                    if (mtFrame % 2 == 0) {
+                        randIndex = Math.Int(Math.Random() * mtPoolLength);
+                        mtImage[i] = Image.Text(mtPool[randIndex], 1, 0.893, 0, 1, "Mono " + mtFontSize);
+                        mtShadowImage[i] = Image.Text(mtPool[randIndex], 0, 0, 0, 1, "Mono " + mtFontSize);
+                        mtShadowSprite[i].SetImage(mtShadowImage[i]);
+                    }
+                    mtSprite[i].SetImage(mtImage[i]);
+                }
+            }
+        }
+
+        if (localFrame >= mtTextLength * mtDissolveStagger + 15) {
+            mtPhase = 0;
+            mtPhaseStartFrame = mtFrame;
+            for (i = 0; i < mtTextLength; i++) {
+                mtSettleFrame[i] = mtOrder[i] * 3 + 20;
+            }
+        }
+    }
+
+    mtFrame++;
+
+/*
+uncomment to enable debugging:
+
+    mtDebug.image = Image.Text(debugText, 1, 1, 1, 1, "");
+    mtDebug.sprite.SetImage(mtDebug.image);
+*/
+
+//-------> ENDE
+
+
+    // bee animation
+
     progress += 0.04; // Speed
 
     for (i = 0; i < num_bee; i++) {
         // Center of the respective sub-hexagon
-        cx = screen_width / 2 + offsets[i].x;
-        cy = screen_height / 2 + offsets[i].y;
+        cx = screenWidth / 2 + offsets[i].x;
+        cy = screenHeight / 2 + offsets[i].y;
 
         // Position on the hexagonal path (i * 2 staggers the points)
         pos = get_hex_pos(cx, cy, h_radius, progress + (i * 2));
